@@ -648,9 +648,8 @@ function generateReport() {
 
     const lines = [];
 
-    lines.push("📋 SC1-Report");
-    lines.push(currentDateTime());
-    lines.push("");
+lines.push("ℹ️ SC1-Report " + currentDateTime());
+lines.push("");
 
     sections.forEach((section, index) => {
 
@@ -716,13 +715,16 @@ async function copyReport() {
 
     const reportText = generateReport();
 
-    let html = `
-        <div style="font-family:Arial,sans-serif; font-size:14px;">
-            <div style="font-size:36px; font-weight:bold; margin-bottom:8px;">
-            📋 SC1-Report</div><div style="margin-bottom:12px;">
+  let html = `
+    <div style="font-family:Arial,sans-serif; font-size:14px;">
+
+        <div style="margin-bottom:12px; white-space:nowrap;">
+            <strong style="font-size:36px;">ℹ️ SC1-Report</strong>
+            <span style="font-size:14px; margin-left:10px;">
                 ${currentDateTime()}
-            </div>
-    `;
+            </span>
+        </div>
+`;
 
     function escapeHTML(text) {
         return String(text).replace(/[&<>"']/g, char => ({
