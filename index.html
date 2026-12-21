@@ -41,6 +41,34 @@ h1 {
     margin-bottom: 16px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
+    /* Logo oben rechts */
+.header {
+    position: relative;
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+.logo {
+    position: absolute;
+    top: -20px;
+    right: 0;
+    height: 4cm;
+    width: auto;
+    max-width: 35%;
+    object-fit: contain;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+
+    /* Dezenter Schatten */
+    filter: drop-shadow(4px 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+.header h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+}
 
 .section h2 {
     font-size: 18px;
