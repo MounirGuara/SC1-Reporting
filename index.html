@@ -1,44 +1,713 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Salesforce Verkaufsreporting</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Salesforce Verkaufsreporting</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #202938;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+h1 {
+    color: #173b70;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.section {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.section h2 {
+    font-size: 18px;
+    color: #173b70;
+    margin: 0 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    cursor: pointer;
+    background: #fafbfc;
+}
+
+.option:hover {
+    background: #eef5ff;
+}
+
+.option:has(input:checked) {
+    background: #e5f0ff;
+    border-color: #2874d0;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #1769c2;
+    flex-shrink: 0;
+}
+
+textarea,
+input[type="text"],
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    background: white;
+    color: inherit;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.preview {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 18px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+    min-height: 130px;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.copy {
+    background: #1769c2;
+    color: white;
+}
+
+.reset {
+    background: #e2e8f0;
+    color: #202938;
+}
+
+button:hover {
+    filter: brightness(0.93);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid #80b8ff;
+    outline-offset: 2px;
+}
+
+.status {
+    margin-top: 12px;
+    font-weight: bold;
+    color: #147d45;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .section {
+        padding: 15px;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <h1>📋 Salesforce Verkaufsreporting</h1>
+<div class="container">
 
-    <p>Reporting nach dem Verkaufsgespräch</p>
+<h1>📋 Salesforce Verkaufsreporting</h1>
+<p class="subtitle">
+    Gesprächsdokumentation nach dem Verkaufsgespräch
+</p>
 
-    <hr>
+<form id="reportForm">
 
-    <h2>Gesprächsdokumentation</h2>
+<div id="reporting"></div>
 
-    <div id="reporting"></div>
+<div class="section">
+    <h2>📋 Salesforce-Reporting</h2>
 
-    <br>
+    <div id="preview" class="preview"></div>
 
-    <button type="button" id="copyButton">
-        📋 Copy
-    </button>
+    <div class="buttons">
+        <button type="button" class="copy" id="copyButton">
+            📋 Copy
+        </button>
 
-    <button type="button" id="resetButton">
-        🔄 Reset
-    </button>
+        <button type="button" class="reset" id="resetButton">
+            🔄 Reset
+        </button>
+    </div>
 
-    <script>
-        document.getElementById("copyButton")
-            .addEventListener("click", function() {
-                alert("Die Copy-Funktion wird im nächsten Schritt eingerichtet.");
-            });
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+</div>
 
-        document.getElementById("resetButton")
-            .addEventListener("click", function() {
-                alert("Die Reset-Funktion wird im nächsten Schritt eingerichtet.");
-            });
-    </script>
+</form>
+
+</div>
+
+<script>
+
+// ========================================
+// 1. REPORTING-FELDER
+// ========================================
+
+const sections = [
+
+{
+    title: "HeatY",
+    type: "single",
+    options: ["Ja", "Nein"]
+},
+
+{
+    title: "HeatX",
+    type: "single",
+    options: ["Ja", "Nein"]
+},
+
+{
+    title: "Teamname",
+    type: "text"
+},
+},
+
+{
+    title: "Gespräch",
+    type: "single",
+    options: [
+        "via WhatsApp Video",
+        "via Telefon",
+        "via Teams"
+    ]
+},
+
+{
+    title: "Enpal",
+    type: "multiple",
+    options: [
+        "Social Media",
+        "Briefkasten",
+        "Nachbar",
+        "Arbeitskollege",
+        "-"
+    ]
+},
+
+{
+    title: "Motive",
+    type: "multiple",
+    options: [
+        "Sicherheit",
+        "Wirtschaftlichkeit",
+        "Bequemlichkeit",
+        "Umwelt",
+        "Interesse an Neuem",
+        "Soziale Gründe",
+        "Prestige"
+    ]
+},
+
+{
+    title: "Wichtigstes Motiv",
+    type: "single",
+    options: [
+        "Sicherheit",
+        "Wirtschaftlichkeit",
+        "Bequemlichkeit",
+        "Umwelt",
+        "Interesse an Neuem",
+        "Soziale Gründe",
+        "Prestige"
+    ]
+},
+
+{
+    title: "Mehr Info",
+    type: "text"
+},
+
+{
+    title: "Heizung",
+    type: "multiple",
+    options: [
+        "Öl",
+        "Gas",
+        "Holz",
+        "Wärmepumpe",
+        "-"
+    ]
+},
+
+{
+    title: "PV vorhanden",
+    type: "single",
+    options: [
+        "Nein",
+        "Volleinspeiser",
+        "Will auf Volleinspeiser umstellen"
+    ]
+},
+
+{
+    title: "E-Auto",
+    type: "single",
+    options: [
+        "Vorhanden",
+        "Geplant 1–3 Jahre",
+        "Geplant 3–5 Jahre",
+        "Geplant 5–10 Jahre",
+        "Ist sich nicht sicher, ob es kommt",
+        "Nicht geplant (abgeneigt)"
+    ]
+},
+
+{
+    title: "Wärmepumpe",
+    type: "single",
+    options: [
+        "Vorhanden",
+        "Geplant 1–3 Jahre",
+        "Geplant 3–5 Jahre",
+        "Geplant 5–10 Jahre",
+        "Ist sich nicht sicher, ob es kommt",
+        "Nicht geplant (abgeneigt)",
+        "-"
+    ]
+},
+
+{
+    title: "Großverbraucher",
+    type: "multiple",
+    options: [
+        "Pool",
+        "Sauna",
+        "Klimageräte",
+        "Keine",
+        "-"
+    ]
+},
+
+{
+    title: "Familienmitglieder",
+    type: "single",
+    options: [
+        "1",
+        "2",
+        "3",
+        "-"
+    ]
+},
+
+{
+    title: "Kaufen oder finanzieren",
+    type: "single",
+    options: [
+        "Finanzieren",
+        "Kaufen",
+        "Weiß es nicht",
+        "Will XX anzahlen"
+    ]
+},
+
+{
+    title: "Kunde möchte nicht",
+    type: "multiple",
+    options: [
+        "Wallbox",
+        "Notstrom"
+    ]
+},
+
+{
+    title: "X.One",
+    type: "multiple",
+    options: [
+        "Verstanden",
+        "In eigenen Worten wiedergegeben",
+        "War sehr begeistert",
+        "Ist Grund, warum er/sie sich bei uns gemeldet hat",
+        "-"
+    ]
+},
+
+{
+    title: "Preis Reaktion",
+    type: "multiple",
+    options: [
+        "Kosten geringer als vorher mit Finanzierung",
+        "Super",
+        "Gut",
+        "Will noch mal nachrechnen"
+    ]
+},
+
+{
+    title: "Am besten gefallen",
+    type: "multiple",
+    options: [
+        "Marktführer",
+        "App",
+        "Rundumsorglos",
+        "Wallbox",
+        "Solarladen",
+        "Stromtarif",
+        "Erweiterbarkeit",
+        "Direkte Kostenersparnis",
+        "Finanzierung",
+        "Notstrom",
+        "Komplettlösung",
+        "Lokal",
+        "Weg von Preissteigerungen",
+        "Autark sein",
+        "Dachbelegung"
+    ]
+},
+
+{
+    title: "Skala von 1–10",
+    type: "single",
+    options: [
+        "1", "2", "3", "4", "5",
+        "6", "7", "8", "9", "10"
+    ]
+},
+
+{
+    title: "Was fehlt bis zur 10?",
+    type: "text"
+},
+
+{
+    title: "Kundentyp",
+    type: "single",
+    options: [
+        "Blau",
+        "Grün",
+        "Gelb",
+        "Rot",
+        "-"
+    ]
+},
+
+{
+    title: "Fragen des Kunden",
+    type: "text"
+},
+
+{
+    title: "Text einfügen",
+    type: "text"
+}
+
+];
+
+
+// ========================================
+// 2. HTML-FELDER ERSTELLEN
+// ========================================
+
+const reporting = document.getElementById("reporting");
+const preview = document.getElementById("preview");
+const form = document.getElementById("reportForm");
+const status = document.getElementById("status");
+
+sections.forEach((section, index) => {
+
+    const container = document.createElement("section");
+    container.className = "section";
+
+    const heading = document.createElement("h2");
+    heading.textContent = section.title;
+
+    container.appendChild(heading);
+
+    if (section.type === "text") {
+
+        const textarea = document.createElement("textarea");
+
+        textarea.id = "field_" + index;
+        textarea.placeholder = "Hier Text eingeben ...";
+        textarea.setAttribute("aria-label", section.title);
+
+        container.appendChild(textarea);
+
+    } else {
+
+        const optionsContainer = document.createElement("div");
+        optionsContainer.className = "options";
+
+        section.options.forEach((option, optionIndex) => {
+
+            const label = document.createElement("label");
+            label.className = "option";
+
+            const input = document.createElement("input");
+
+            input.type = section.type === "multiple"
+                ? "checkbox"
+                : "radio";
+
+            input.name = "field_" + index;
+            input.value = option;
+            input.id = "field_" + index + "_" + optionIndex;
+
+            const text = document.createElement("span");
+            text.textContent = option;
+
+            label.appendChild(input);
+            label.appendChild(text);
+
+            optionsContainer.appendChild(label);
+
+        });
+
+        container.appendChild(optionsContainer);
+    }
+
+    reporting.appendChild(container);
+
+});
+
+
+// ========================================
+// 3. DATUM UND UHRZEIT
+// ========================================
+
+function currentDateTime() {
+
+    const now = new Date();
+
+    return now.toLocaleString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+    });
+
+}
+
+
+// ========================================
+// 4. REPORTING ERSTELLEN
+// ========================================
+
+function generateReport() {
+
+    const lines = [];
+
+    lines.push("📋 Verkaufsreport");
+    lines.push(currentDateTime());
+    lines.push("");
+
+    sections.forEach((section, index) => {
+
+        let result = "";
+
+        if (section.type === "text") {
+
+            const textarea = document.getElementById("field_" + index);
+
+            result = textarea.value.trim();
+
+        } else {
+
+            const checked = document.querySelectorAll(
+                'input[name="field_' + index + '"]:checked'
+            );
+
+            result = Array.from(checked)
+                .map(input => input.value)
+                .join(", ");
+
+        }
+
+        if (result !== "") {
+
+            lines.push(section.title + ": " + result);
+            lines.push("");
+
+        }
+
+    });
+
+    return lines.join("\n").trim();
+
+}
+
+
+// ========================================
+// 5. LIVE-VORSCHAU
+// ========================================
+
+function updatePreview() {
+
+    preview.textContent = generateReport();
+
+}
+
+form.addEventListener("input", () => {
+    status.textContent = "";
+    updatePreview();
+});
+
+form.addEventListener("change", () => {
+    status.textContent = "";
+    updatePreview();
+});
+
+
+// ========================================
+// 6. COPY-FUNKTION
+// ========================================
+
+async function copyReport() {
+
+    const text = generateReport();
+
+    try {
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+            await navigator.clipboard.writeText(text);
+
+        } else {
+
+            const temporary = document.createElement("textarea");
+
+            temporary.value = text;
+            temporary.style.position = "fixed";
+            temporary.style.left = "-9999px";
+
+            document.body.appendChild(temporary);
+
+            temporary.select();
+
+            const success = document.execCommand("copy");
+
+            temporary.remove();
+
+            if (!success) {
+                throw new Error("Kopieren fehlgeschlagen");
+            }
+
+        }
+
+        status.textContent = "✅ Reporting erfolgreich kopiert!";
+
+    } catch (error) {
+
+        status.textContent =
+            "❌ Kopieren fehlgeschlagen. Bitte Text aus der Vorschau manuell kopieren.";
+
+    }
+
+}
+
+document.getElementById("copyButton")
+    .addEventListener("click", copyReport);
+
+
+// ========================================
+// 7. RESET-FUNKTION
+// ========================================
+
+document.getElementById("resetButton")
+    .addEventListener("click", function() {
+
+        if (!confirm("Alle Eingaben wirklich löschen?")) {
+            return;
+        }
+
+        form.reset();
+
+        document.querySelectorAll("textarea").forEach(field => {
+            field.value = "";
+        });
+
+        status.textContent = "🔄 Alle Eingaben wurden zurückgesetzt.";
+
+        updatePreview();
+
+    });
+
+
+// ========================================
+// 8. START
+// ========================================
+
+updatePreview();
+
+</script>
 
 </body>
 </html>
