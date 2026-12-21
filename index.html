@@ -708,49 +708,104 @@ form.addEventListener("change", () => {
     updatePreview();
 });
 
-
 // ========================================
-// 6. COPY-FUNKTION
+// 6. COPY-FUNKTION MIT FORMATIERUNG
 // ========================================
 
 async function copyReport() {
 
-    const text = generateReport();
+    const reportText = generateReport();
 
-    try {
+    let html = `
+        <div style="font-family:Arial,sans-serif; font-size:14px;">
+            <div style="font-size:21px; font-weight:bold; margin-bottom:8px;">
+                📋 SC1-Report
+            </div>
 
-        if (navigator.clipboard && window.isSecureContext) {
+            <div style="margin-bottom:12px;">
+                ${currentDateTime()}
+            </div>
+    `;
 
-            await navigator.clipboard.writeText(text);
+    function escapeHTML(text) {
+        return String(text).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    sections.forEach((section, index) => {
+
+        let result = "";
+
+        if (section.type === "text") {
+
+            result = document.getElementById(
+                "field_" + index
+            ).value.trim();
 
         } else {
 
-            const temporary = document.createElement("textarea");
+            const checked = document.querySelectorAll(
+                'input[name="field_' + index + '"]:checked'
+            );
 
-            temporary.value = text;
-            temporary.style.position = "fixed";
-            temporary.style.left = "-9999px";
+            result = Array.from(checked)
+                .map(input => input.value)
+                .join(", ");
+        }
 
-            document.body.appendChild(temporary);
+        if (result !== "") {
 
-            temporary.select();
+            html += `
+                <div style="margin-bottom:8px;">
+                    <strong>${escapeHTML(section.title)}:</strong>
+                    <span style="white-space:pre-wrap;">${escapeHTML(result)}</span>
+                </div>
+            `;
+        }
 
-            const success = document.execCommand("copy");
+    });
 
-            temporary.remove();
+    html += "</div>";
 
-            if (!success) {
-                throw new Error("Kopieren fehlgeschlagen");
-            }
+    try {
+
+        if (
+            navigator.clipboard &&
+            navigator.clipboard.write &&
+            window.ClipboardItem
+        ) {
+
+            const clipboardItem = new ClipboardItem({
+                "text/html": new Blob(
+                    [html],
+                    { type: "text/html" }
+                ),
+                "text/plain": new Blob(
+                    [reportText],
+                    { type: "text/plain" }
+                )
+            });
+
+            await navigator.clipboard.write([clipboardItem]);
+
+        } else {
+
+            await navigator.clipboard.writeText(reportText);
 
         }
 
-        status.textContent = "✅ Reporting erfolgreich kopiert!";
+        status.textContent =
+            "✅ Reporting mit Formatierung kopiert!";
 
     } catch (error) {
 
         status.textContent =
-            "❌ Kopieren fehlgeschlagen. Bitte Text aus der Vorschau manuell kopieren.";
+            "❌ Kopieren fehlgeschlagen.";
 
     }
 
@@ -758,7 +813,6 @@ async function copyReport() {
 
 document.getElementById("copyButton")
     .addEventListener("click", copyReport);
-
 
 // ========================================
 // 7. RESET-FUNKTION
