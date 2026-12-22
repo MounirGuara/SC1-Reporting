@@ -922,24 +922,32 @@ async function copyReport() {
 // 7. RESET-FUNKTION
 // ========================================
 
-document.getElementById("resetButton")
-    .addEventListener("click", function() {
+// ========================================
+// 7. RESET-FUNKTION
+// ========================================
 
-        if (!confirm("Alle Eingaben wirklich löschen?")) {
-            return;
-        }
+function resetReport() {
 
-        form.reset();
-
-        document.querySelectorAll("textarea").forEach(field => {
-            field.value = "";
-        });
-
-        status.textContent = "🔄 Alle Eingaben wurden zurückgesetzt.";
-
-        updatePreview();
-
+    // Sicherheitsabfrage
+    if (!confirm("Alle Eingaben wirklich löschen?")) {
+        return;
     }
+
+    // Formular zurücksetzen
+    form.reset();
+
+    // Freitextfelder leeren
+    document.querySelectorAll("#reportForm textarea").forEach(field => {
+        field.value = "";
+    });
+
+    // Erfolgsmeldung
+    status.textContent =
+        "🔄 Alle Eingaben wurden zurückgesetzt.";
+
+    // Reporting-Vorschau aktualisieren
+    updatePreview();
+}
 
 // Reset oben und unten aktivieren
 ["resetButton", "resetButtonTop"].forEach(id => {
@@ -950,9 +958,7 @@ document.getElementById("resetButton")
         button.addEventListener("click", resetReport);
     }
 
-    });
-
-
+});
 // ========================================
 // 8. START
 // ========================================
