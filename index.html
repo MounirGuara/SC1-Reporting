@@ -149,6 +149,20 @@ textarea {
     font-weight: bold;
 }
 
+/* Datenschutzhinweis unter Freitextfeldern */
+
+.privacy-hint {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #fff7ed;
+    border-left: 3px solid #f59e0b;
+    border-radius: 4px;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
 /* REPORTING-VORSCHAU */
 
 .preview {
@@ -571,6 +585,15 @@ sections.forEach((section, index) => {
         textarea.setAttribute("aria-label", section.title);
 
         container.appendChild(textarea);
+
+        // Datenschutzhinweis unter dem Freitextfeld
+const privacyHint = document.createElement("div");
+privacyHint.className = "privacy-hint";
+privacyHint.textContent =
+    "⚠️ WICHTIG: Bitte keine personenbezogenen Daten eingeben! " +
+    "Weder Namen noch E-Mail-Adressen oder Telefonnummern.";
+
+container.appendChild(privacyHint);
 
     } else {
 
