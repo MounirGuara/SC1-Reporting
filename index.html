@@ -907,8 +907,16 @@ async function copyReport() {
 
 }
 
-document.getElementById("copyButton")
-    .addEventListener("click", copyReport);
+// Copy oben und unten aktivieren
+["copyButton", "copyButtonTop"].forEach(id => {
+
+    const button = document.getElementById(id);
+
+    if (button) {
+        button.addEventListener("click", copyReport);
+    }
+
+});
 
 // ========================================
 // 7. RESET-FUNKTION
@@ -930,6 +938,17 @@ document.getElementById("resetButton")
         status.textContent = "🔄 Alle Eingaben wurden zurückgesetzt.";
 
         updatePreview();
+
+    }
+
+// Reset oben und unten aktivieren
+["resetButton", "resetButtonTop"].forEach(id => {
+
+    const button = document.getElementById(id);
+
+    if (button) {
+        button.addEventListener("click", resetReport);
+    }
 
     });
 
