@@ -163,6 +163,19 @@ textarea {
     line-height: 1.5;
 }
 
+/* Copy & Reset oben */
+
+.top-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.top-actions button {
+    margin: 0;
+}
+
 /* REPORTING-VORSCHAU */
 
 .preview {
@@ -276,9 +289,20 @@ select:focus-visible {
 
     </div>
 
-    <form id="reportForm">
+<form id="reportForm">
 
-        <div id="reporting"></div>
+    <!-- Copy & Reset oben -->
+    <div class="top-actions">
+        <button type="button" class="copy" id="copyButtonTop">
+            📋 Copy
+        </button>
+
+        <button type="button" class="reset" id="resetButtonTop">
+            🔄 Reset
+        </button>
+    </div>
+
+    <div id="reporting"></div>
 
         <div class="section">
 
