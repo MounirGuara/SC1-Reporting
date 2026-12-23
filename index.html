@@ -879,18 +879,18 @@ async function copyReport() {
             await navigator.clipboard.write([clipboardItem]);
 
             status.textContent =
-                "✅ Reporting mit Formatierung kopiert!";
+                "✅ Report mit Formatierung kopiert!";
            statusTop.textContent =
-                "✅ Reporting mit Formatierung kopiert!"; 
+                "✅ Report mit Formatierung kopiert!"; 
 
         } else if (navigator.clipboard?.writeText) {
 
             await navigator.clipboard.writeText(reportText);
 
             status.textContent =
-                "✅ Reporting als Text kopiert!";
+                "✅ Report als Text kopiert!";
             statusTop.textContent =
-                "✅ Reporting mit Formatierung kopiert!";
+                "✅ Report mit Formatierung kopiert!";
 
         } else {
 
@@ -912,7 +912,7 @@ async function copyReport() {
             }
 
             status.textContent =
-                "✅ Reporting als Text kopiert!";
+                "✅ Report als Text kopiert!";
         }
 
     } catch (error) {
