@@ -288,16 +288,20 @@ select:focus-visible {
         ></div>
 <form id="reportForm">
 
-    <!-- Copy & Reset oben -->
-    <div class="top-actions">
-        <button type="button" class="copy" id="copyButtonTop">
-            📋 Copy
-        </button>
+ <!-- Bestätigung oberhalb der Buttons -->
+<div id="statusTop" class="status-top"
+     role="status" aria-live="polite"></div>
 
-        <button type="button" class="reset" id="resetButtonTop">
-            🔄 Reset
-        </button>
-    </div>
+<!-- Copy & Reset oben -->
+<div class="top-actions">
+    <button type="button" class="copy" id="copyButtonTop">
+        📋 Copy
+    </button>
+
+    <button type="button" class="reset" id="resetButtonTop">
+        🔄 Reset
+    </button>
+</div>
     <div id="statusTop" class="status" role="status" aria-live="polite"></div>
 
     <div id="reporting"></div>
