@@ -869,6 +869,8 @@ async function copyReport() {
 
             status.textContent =
                 "✅ Reporting mit Formatierung kopiert!";
+           statusTop.textContent =
+                "✅ Reporting mit Formatierung kopiert!"; 
 
         } else if (navigator.clipboard?.writeText) {
 
@@ -876,6 +878,8 @@ async function copyReport() {
 
             status.textContent =
                 "✅ Reporting als Text kopiert!";
+            statusTop.textContent =
+                "✅ Reporting mit Formatierung kopiert!";
 
         } else {
 
